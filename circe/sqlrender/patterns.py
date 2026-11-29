@@ -2,10 +2,13 @@ from __future__ import annotations
 
 import random
 import string
+import threading
 
+_LOCK = threading.Lock()
 _target_to_patterns: dict[str, list[tuple[str, str]]] | None = None
 _global_session_id: str | None = None
 _PATTERNS_PATH: str | None = None
+_patterns_generation: int = 0
 
 SESSION_ID_LENGTH = 8
 MAX_TABLE_NAME_LENGTH = 63
@@ -25,16 +28,26 @@ def get_global_session_id() -> str:
     """Get the global session ID. This ID is prefixed to all table names in the
     temp emulation schema to avoid collisions between sessions."""
     global _global_session_id
-    if _global_session_id is None:
-        _global_session_id = generate_session_id()
-    return _global_session_id
+    sid = _global_session_id
+    if sid is not None:
+        return sid
+    with _LOCK:
+        if _global_session_id is None:
+            _global_session_id = generate_session_id()
+        return _global_session_id
 
 
 def set_replacement_patterns_path(path: str | None) -> None:
     """Forces the replacement patterns to be loaded from the specified path."""
-    global _target_to_patterns, _PATTERNS_PATH
-    _target_to_patterns = None
-    _PATTERNS_PATH = path
+    global _target_to_patterns, _PATTERNS_PATH, _patterns_generation
+    with _LOCK:
+        _target_to_patterns = None
+        _PATTERNS_PATH = path
+        _patterns_generation += 1
+
+
+def _get_patterns_generation() -> int:
+    return _patterns_generation
 
 
 def _safe_split(line: str, delimiter: str = ",") -> list[str]:
@@ -71,45 +84,51 @@ def _clean_column(col: str) -> str:
 def load_patterns() -> dict[str, list[tuple[str, str]]]:
     """Loads replacement patterns from the CSV file."""
     global _target_to_patterns
-    if _target_to_patterns is not None:
-        return _target_to_patterns
+    cached = _target_to_patterns
+    if cached is not None:
+        return cached
 
-    _target_to_patterns = {}
+    with _LOCK:
+        if _target_to_patterns is not None:
+            return _target_to_patterns
 
-    if _PATTERNS_PATH is not None:
-        import pathlib
+        loaded: dict[str, list[tuple[str, str]]] = {}
 
-        path = pathlib.Path(_PATTERNS_PATH)
-        f = path.open("r", encoding="utf-8")
-    else:
-        from importlib.resources import files
+        if _PATTERNS_PATH is not None:
+            import pathlib
 
-        f = files("circe.sqlrender").joinpath("replacementPatterns.csv").open("r", encoding="utf-8")
+            path = pathlib.Path(_PATTERNS_PATH)
+            f = path.open("r", encoding="utf-8")
+        else:
+            from importlib.resources import files
 
-    try:
-        first = True
-        for line in f:
-            line = line.rstrip("\n").rstrip("\r")
-            if first:
-                first = False
-                continue
-            if not line:
-                continue
-            columns = _safe_split(line, ",")
-            if len(columns) < 3:
-                continue
-            target = _clean_column(columns[0]).strip()
-            pattern = _clean_column(columns[1])
-            replacement = _clean_column(columns[2])
+            f = files("circe.sqlrender").joinpath("replacementPatterns.csv").open("r", encoding="utf-8")
 
-            pattern = pattern.replace("@", "@@")
-            replacement = replacement.replace("@", "@@")
+        try:
+            first = True
+            for line in f:
+                line = line.rstrip("\n").rstrip("\r")
+                if first:
+                    first = False
+                    continue
+                if not line:
+                    continue
+                columns = _safe_split(line, ",")
+                if len(columns) < 3:
+                    continue
+                target = _clean_column(columns[0]).strip()
+                pattern = _clean_column(columns[1])
+                replacement = _clean_column(columns[2])
 
-            _target_to_patterns.setdefault(target, []).append((pattern, replacement))
-    finally:
-        f.close()
+                pattern = pattern.replace("@", "@@")
+                replacement = replacement.replace("@", "@@")
 
-    return _target_to_patterns
+                loaded.setdefault(target, []).append((pattern, replacement))
+        finally:
+            f.close()
+
+        _target_to_patterns = loaded
+        return loaded
 
 
 def get_supported_dialects() -> list[str]:
