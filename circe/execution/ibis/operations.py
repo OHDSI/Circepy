@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import contextlib
+
 import sqlglot as sg
 import sqlglot.expressions as sge
 
@@ -60,7 +62,26 @@ def create_table(
     schema: str | None,
     **kwargs,
 ) -> None:
-    """Create or overwrite a backend table with schema fallback."""
+    """Create or overwrite a backend table with schema fallback.
+
+    Ibis' MSSQL ``overwrite=True`` path creates a temporary table and renames it
+    with a schema-qualified target name.  SQL Server's ``sp_rename`` does not
+    accept a schema-qualified new name, so the table is left outside the target
+    schema (or the rename fails).  Drop explicitly and use the plain create path
+    instead; the caller asked for the old contents to be discarded anyway.
+    """
+    if kwargs.get("overwrite") and getattr(backend, "name", None) == "mssql":
+        drop_table = getattr(backend, "drop_table", None)
+        if callable(drop_table):
+            with contextlib.suppress(Exception):
+                _call_with_optional_database(
+                    drop_table,
+                    table_name,
+                    database=schema,
+                    force=True,
+                )
+        kwargs["overwrite"] = False
+
     _call_with_optional_database(
         backend.create_table,
         table_name,
@@ -147,6 +168,39 @@ def delete_rows(
         ) from exc
 
 
+def delete_rows_in(
+    backend: IbisBackendLike,
+    *,
+    table_name: str,
+    schema: str | None,
+    column: str,
+    values: list[object],
+) -> None:
+    """Delete rows whose column is in *values* in one statement."""
+    if not values:
+        return
+    raw_sql = getattr(backend, "raw_sql", None)
+    if not callable(raw_sql):
+        raise ExecutionError("Ibis executor write error: backend does not support raw_sql for row deletes.")
+
+    catalog, database = _catalog_db_tuple(backend, schema)
+    quoted = getattr(getattr(backend, "compiler", None), "quoted", False)
+    statement = sge.delete(sg.table(table_name, db=database, catalog=catalog, quoted=quoted)).where(
+        sge.In(
+            this=sg.column(column, quoted=quoted),
+            expressions=[sge.convert(value) for value in values],
+        )
+    )
+    try:
+        raw_sql(statement)
+    except Exception as exc:
+        detail = f"{type(exc).__name__}: {exc}"
+        raise ExecutionError(
+            "Ibis executor write error: failed batch deleting rows from "
+            f"table '{table_name}' in schema '{schema}' ({detail})."
+        ) from exc
+
+
 def insert_rows_via_raw_sql(
     backend: IbisBackendLike,
     *,
@@ -193,9 +247,10 @@ def insert_rows_via_raw_sql(
     try:
         raw_sql(statement)
     except Exception as exc:
+        detail = f"{type(exc).__name__}: {exc}"
         raise ExecutionError(
             "Ibis executor write error: failed inserting rows into "
-            f"table '{table_name}' in schema '{schema}'."
+            f"table '{table_name}' in schema '{schema}' ({detail})."
         ) from exc
 
 
@@ -276,9 +331,10 @@ def insert_relation(
         )
     except Exception as exc:
         schema_label = target_schema if target_schema is not None else "<default>"
+        detail = f"{type(exc).__name__}: {exc}"
         raise ExecutionError(
             "Ibis executor write error: failed inserting relation into "
-            f"table '{target_table}' in schema '{schema_label}'."
+            f"table '{target_table}' in schema '{schema_label}' ({detail})."
         ) from exc
 
 

@@ -283,6 +283,9 @@ def translate_bigquery(sql: str) -> str:
 def _spark_create_table(sql: str) -> str:
     if not sql.endswith(";"):
         sql += ";"
+    low = sql.lower()
+    if "create" not in low or "table" not in low:
+        return sql.replace(";", "")
 
     pattern_str = "create table @@table (@@definition)"
     create_table_pattern = parse_search_pattern(pattern_str)
