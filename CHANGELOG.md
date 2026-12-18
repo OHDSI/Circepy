@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Decompiles Circe cohort JSON into executable `circe.capr` Python source, with
   `strict`/`skip` modes. Round-tripping is verified against all Capr fixtures.
 
+### Fixed
+- Domain criteria now serialize their gender field as `Gender` (previously
+  `gender`), matching CIRCE-BE JSON.
+
 ## [0.3.0] - 2026-10-06
 
 ### Added

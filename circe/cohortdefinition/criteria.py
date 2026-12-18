@@ -360,7 +360,7 @@ class ConditionOccurrence(Criteria):
         validation_alias=AliasChoices("Age", "age"),
         serialization_alias="Age",
     )
-    gender: list[Concept] | None = Field(default=None, serialization_alias="gender")
+    gender: list[Concept] | None = Field(default=None, serialization_alias="Gender")
     gender_cs: ConceptSetSelection | None = Field(
         default=None,
         validation_alias=AliasChoices("GenderCS", "genderCS"),
@@ -411,7 +411,7 @@ class DrugExposure(Criteria):
     Java equivalent: org.ohdsi.circe.cohortdefinition.DrugExposure
     """
 
-    gender: list[Concept] | None = Field(default=None, serialization_alias="gender")
+    gender: list[Concept] | None = Field(default=None, serialization_alias="Gender")
     occurrence_end_date: DateRange | None = Field(
         default=None,
         validation_alias=AliasChoices("OccurrenceEndDate", "occurrenceEndDate"),
@@ -538,7 +538,7 @@ class ProcedureOccurrence(Criteria):
     Java equivalent: org.ohdsi.circe.cohortdefinition.ProcedureOccurrence
     """
 
-    gender: list[Concept] | None = Field(default=None, serialization_alias="gender")
+    gender: list[Concept] | None = Field(default=None, serialization_alias="Gender")
     occurrence_end_date: DateRange | None = Field(default=None, alias="OccurrenceEndDate")
     procedure_source_concept: int | None = Field(default=None, alias="ProcedureSourceConcept")
     gender_cs: ConceptSetSelection | None = Field(default=None, alias="GenderCS")
@@ -572,7 +572,7 @@ class VisitOccurrence(Criteria):
 
     codeset_id: int | None = Field(default=None, alias="CodesetId")
     first: bool | None = Field(default=None, alias="First")
-    gender: list[Concept] | None = Field(default=None, serialization_alias="gender")
+    gender: list[Concept] | None = Field(default=None, serialization_alias="Gender")
     occurrence_end_date: DateRange | None = Field(default=None, alias="OccurrenceEndDate")
     gender_cs: ConceptSetSelection | None = Field(default=None, alias="GenderCS")
     visit_type: list[Concept] | None = Field(default=None, alias="VisitType")
@@ -597,7 +597,7 @@ class Observation(Criteria):
     Java equivalent: org.ohdsi.circe.cohortdefinition.Observation
     """
 
-    gender: list[Concept] | None = Field(default=None, serialization_alias="gender")
+    gender: list[Concept] | None = Field(default=None, serialization_alias="Gender")
     occurrence_end_date: DateRange | None = Field(
         default=None,
         validation_alias=AliasChoices("OccurrenceEndDate", "occurrenceEndDate"),
@@ -714,7 +714,7 @@ class Measurement(Criteria):
     Java equivalent: org.ohdsi.circe.cohortdefinition.Measurement
     """
 
-    gender: list[Concept] | None = Field(default=None, serialization_alias="gender")
+    gender: list[Concept] | None = Field(default=None, serialization_alias="Gender")
     occurrence_end_date: DateRange | None = Field(default=None, alias="OccurrenceEndDate")
     measurement_source_concept: int | None = Field(default=None, alias="MeasurementSourceConcept")
     gender_cs: ConceptSetSelection | None = Field(default=None, alias="GenderCS")
@@ -790,7 +790,7 @@ class DeviceExposure(Criteria):
     Java equivalent: org.ohdsi.circe.cohortdefinition.DeviceExposure
     """
 
-    gender: list[Concept] | None = Field(default=None, serialization_alias="gender")
+    gender: list[Concept] | None = Field(default=None, serialization_alias="Gender")
     occurrence_end_date: DateRange | None = Field(default=None, alias="OccurrenceEndDate")
     device_source_concept: int | None = Field(default=None, alias="DeviceSourceConcept")
     gender_cs: ConceptSetSelection | None = Field(default=None, alias="GenderCS")
@@ -821,7 +821,7 @@ class Specimen(Criteria):
     Java equivalent: org.ohdsi.circe.cohortdefinition.Specimen
     """
 
-    gender: list[Concept] | None = Field(default=None, serialization_alias="gender")
+    gender: list[Concept] | None = Field(default=None, serialization_alias="Gender")
     occurrence_end_date: DateRange | None = Field(default=None, alias="OccurrenceEndDate")
     specimen_source_concept: int | None = Field(default=None, alias="SpecimenSourceConcept")
     source_id: TextFilter | None = Field(default=None, alias="SourceId")
@@ -854,7 +854,7 @@ class Death(Criteria):
     Java equivalent: org.ohdsi.circe.cohortdefinition.Death
     """
 
-    gender: list[Concept] | None = Field(default=None, serialization_alias="gender")
+    gender: list[Concept] | None = Field(default=None, serialization_alias="Gender")
     occurrence_end_date: DateRange | None = Field(default=None, alias="OccurrenceEndDate")
     death_source_concept: int | None = Field(default=None, alias="DeathSourceConcept")
     gender_cs: ConceptSetSelection | None = Field(default=None, alias="GenderCS")
@@ -891,7 +891,7 @@ class VisitDetail(Criteria):
     visit_detail_source_concept: int | None = Field(default=None, alias="VisitDetailSourceConcept")
     visit_detail_length: NumericRange | None = Field(default=None, alias="VisitDetailLength")
     age: NumericRange | None = Field(default=None, alias="Age")
-    gender: list[Concept] | None = Field(default=None, serialization_alias="gender")
+    gender: list[Concept] | None = Field(default=None, serialization_alias="Gender")
     gender_cs: ConceptSetSelection | None = Field(default=None, alias="GenderCS")
     provider_specialty: list[Concept] | None = Field(default=None, alias="ProviderSpecialty")
     provider_specialty_cs: ConceptSetSelection | None = Field(default=None, alias="ProviderSpecialtyCS")
@@ -936,7 +936,7 @@ class PayerPlanPeriod(Criteria):
     period_length: NumericRange | None = Field(default=None, alias="PeriodLength")
     age_at_start: NumericRange | None = Field(default=None, alias="AgeAtStart")
     age_at_end: NumericRange | None = Field(default=None, alias="AgeAtEnd")
-    gender: list[Concept] | None = Field(default=None, serialization_alias="gender")
+    gender: list[Concept] | None = Field(default=None, serialization_alias="Gender")
     gender_cs: ConceptSetSelection | None = Field(default=None, alias="GenderCS")
     payer_concept: int | None = Field(default=None, alias="PayerConcept")
     plan_concept: int | None = Field(default=None, alias="PlanConcept")
@@ -984,7 +984,7 @@ class ConditionEra(Criteria):
     era_length: NumericRange | None = Field(default=None, alias="EraLength")
     age_at_start: NumericRange | None = Field(default=None, alias="AgeAtStart")
     age_at_end: NumericRange | None = Field(default=None, alias="AgeAtEnd")
-    gender: list[Concept] | None = Field(default=None, serialization_alias="gender")
+    gender: list[Concept] | None = Field(default=None, serialization_alias="Gender")
     gender_cs: ConceptSetSelection | None = Field(default=None, alias="GenderCS")
     date_adjustment: DateAdjustment | None = Field(default=None, alias="DateAdjustment")
 
@@ -1010,7 +1010,7 @@ class DrugEra(Criteria):
     era_length: NumericRange | None = Field(default=None, alias="EraLength")
     age_at_start: NumericRange | None = Field(default=None, alias="AgeAtStart")
     age_at_end: NumericRange | None = Field(default=None, alias="AgeAtEnd")
-    gender: list[Concept] | None = Field(default=None, serialization_alias="gender")
+    gender: list[Concept] | None = Field(default=None, serialization_alias="Gender")
     gender_cs: ConceptSetSelection | None = Field(default=None, alias="GenderCS")
     date_adjustment: DateAdjustment | None = Field(default=None, alias="DateAdjustment")
 
@@ -1033,7 +1033,7 @@ class DoseEra(Criteria):
     era_length: NumericRange | None = Field(default=None, alias="EraLength")
     age_at_start: NumericRange | None = Field(default=None, alias="AgeAtStart")
     age_at_end: NumericRange | None = Field(default=None, alias="AgeAtEnd")
-    gender: list[Concept] | None = Field(default=None, serialization_alias="gender")
+    gender: list[Concept] | None = Field(default=None, serialization_alias="Gender")
     gender_cs: ConceptSetSelection | None = Field(default=None, alias="GenderCS")
 
     model_config = ConfigDict(populate_by_name=True)

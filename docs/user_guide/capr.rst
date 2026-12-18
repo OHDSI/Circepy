@@ -154,10 +154,9 @@ behaviour:
 - Capr writes inclusion rules with lowercase ``name``/``expression``; CIRCE
   uses PascalCase.
 
-Known pre-existing issue surfaced by this work: domain criteria in
-``circe/cohortdefinition/criteria.py`` serialize gender as ``gender`` where
-CIRCE-BE uses ``Gender``. That is being tracked separately and is normalised in
-the parity test.
+Domain criteria now serialize gender as ``Gender`` (previously ``gender``),
+matching CIRCE-BE and the R fixtures. That pre-existing issue was surfaced while
+building the Capr layer and is now fixed.
 
 Decompiling Circe JSON
 ----------------------

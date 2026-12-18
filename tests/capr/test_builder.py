@@ -183,3 +183,93 @@ def test_unbounded_window_omits_days():
     window = capr.event_starts(-capr.INF, capr.INF).to_window()
     assert window.start.days is None and window.start.coeff == -1
     assert window.end.days is None and window.end.coeff == 1
+
+
+def test_remaining_operator_helpers():
+    assert capr.lte(1).op == "lte"
+    assert capr.eq(1).op == "eq"
+    between = capr.bt(1, 5)
+    assert between.op == "bt" and between.extent == 5
+    assert capr.nbt(1, 5).op == "nbt"
+    assert capr.contains("x").op == "contains"
+    assert capr.starts_with("x").op == "startsWith"
+    assert capr.ends_with("x").op == "endsWith"
+    assert capr.exact("x").op == "exact"
+
+
+def test_remaining_attribute_helpers():
+    female = capr.female().as_criteria_kwargs()["Gender"]
+    assert [concept.concept_id for concept in female] == [8532]
+    genders = capr.gender_concepts(8507, 8532).as_criteria_kwargs()["Gender"]
+    assert [concept.concept_id for concept in genders] == [8507, 8532]
+    assert "EraEndDate" in capr.end_date(capr.gt("2020-01-01"), type="era").as_criteria_kwargs()
+    assert "OccurrenceEndDate" in capr.end_date(capr.gt("2020-01-01")).as_criteria_kwargs()
+    adjustment = capr.date_adjustment(start_with="END_DATE", end_with="END_DATE").as_criteria_kwargs()
+    assert adjustment["DateAdjustment"].start_with.value == "end_date"
+    assert adjustment["DateAdjustment"].end_with.value == "end_date"
+    assert "ValueAsNumber" in capr.value_as_number(capr.gt(1)).as_criteria_kwargs()
+    string_attr = capr.value_as_string(capr.starts_with("x")).as_criteria_kwargs()["ValueAsString"]
+    assert string_attr.op == "startsWith"
+    assert capr.value_as_string("equals").as_criteria_kwargs()["ValueAsString"].op == "exact"
+    assert "Unit" in capr.measurement_unit(1).as_criteria_kwargs()
+    assert "DaysSupply" in capr.days_of_supply(capr.gte(30)).as_criteria_kwargs()
+    assert "Refills" in capr.drug_refills(capr.gte(1)).as_criteria_kwargs()
+    assert "Quantity" in capr.drug_quantity(capr.gte(1)).as_criteria_kwargs()
+    assert "RangeLow" in capr.range_low(capr.gte(1)).as_criteria_kwargs()
+    assert "RangeHigh" in capr.range_high(capr.gte(1)).as_criteria_kwargs()
+    assert "ConditionType" in capr.condition_type(1).as_criteria_kwargs()
+    assert capr.condition_type_exclude(True).as_criteria_kwargs() == {"ConditionTypeExclude": True}
+
+
+def test_remaining_concept_and_type_attributes():
+    cohort = t2dm()
+    assert capr.condition_source_concept(cohort).as_criteria_kwargs()["ConditionSourceConcept"]
+    assert capr.drug_source_concept(cohort).as_criteria_kwargs()["DrugSourceConcept"]
+    assert capr.drug_type(1).as_criteria_kwargs()["DrugType"]
+    assert capr.condition_status(1).as_criteria_kwargs()["ConditionStatus"]
+    assert capr.drug_type_exclude(True).as_criteria_kwargs() == {"DrugTypeExclude": True}
+    assert "OccurrenceCount" in capr.occurrence_count(capr.gte(1)).as_criteria_kwargs()
+    assert "EraLength" in capr.era_length(capr.gte(1)).as_criteria_kwargs()
+    assert "DoseValue" in capr.dose_value(capr.gte(1)).as_criteria_kwargs()
+    assert "RangeHighRatio" in capr.range_high_ratio(capr.gte(1)).as_criteria_kwargs()
+    assert "LotNumber" in capr.lot_number(capr.gte(1)).as_criteria_kwargs()
+    assert "VisitType" in capr.visit_type_set(cohort).as_criteria_kwargs()
+    assert "VisitType" in capr.visit_type(1).as_criteria_kwargs()
+    assert "ProviderSpecialty" in capr.provider_specialty_concepts(1).as_criteria_kwargs()
+    with pytest.raises(capr.CaprError):
+        capr.condition_source_concept("not a concept set")
+    with pytest.raises(capr.CaprError):
+        capr.drug_source_concept("not a concept set")
+    with pytest.raises(capr.CaprError):
+        capr.visit_type_set("not a concept set")
+
+
+def test_invalid_operators_and_unbounded_values():
+    with pytest.raises(capr.CaprError):
+        capr.age("not an operator").as_criteria_kwargs()
+    with pytest.raises(capr.CaprError):
+        capr.start_date("not an operator").as_criteria_kwargs()
+    assert capr.age(capr.bt(18, 65)).as_criteria_kwargs()["Age"].extent == 65
+    dated = capr.start_date(capr.bt("2020-01-01", "2021-01-01")).as_criteria_kwargs()
+    assert dated["OccurrenceStartDate"].extent == "2021-01-01"
+    assert capr.start_date(capr.gt(None)).as_criteria_kwargs()["OccurrenceStartDate"].value is None
+
+
+def test_concept_set_iter_len_bool_and_adapters():
+    assert list(descendants(1)) == [1]
+    assert len(t2dm()) == 1
+    assert bool(t2dm()) is True
+    assert bool(cs(name="empty")) is False
+    assert cs(None, name="none").items == ()
+    with pytest.raises(TypeError):
+        cs("bad", name="bad")
+
+    from circe.vocabulary.concept import Concept, ConceptSet, ConceptSetExpression, ConceptSetItem
+
+    item = ConceptSetItem(concept=Concept(concept_id=1))
+    model = ConceptSet(id=1, name="copied", expression=ConceptSetExpression(items=[item]))
+    adapted = CaprConceptSet.from_concept_set(model)
+    assert adapted.name == "copied"
+    assert adapted.items == (item,)
+    direct = cs(item, name="direct")
+    assert direct.items[0].concept.concept_id == 1

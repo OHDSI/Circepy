@@ -9,8 +9,6 @@ are not meaningful or that stem from pre-existing circepy behaviour:
   ``RestrictVisit``, ...) that Capr omits.
 - Concept metadata that Capr writes as empty strings is omitted here.
 - Capr writes inclusion rules with lowercase keys; CIRCE uses PascalCase.
-- Domain criteria serialize gender as ``gender`` (known pre-existing bug,
-  tracked separately); CIRCE-BE uses ``Gender``.
 """
 
 from __future__ import annotations
@@ -50,7 +48,6 @@ _EMPTY_CONCEPT_STRINGS = {
     "CONCEPT_CLASS_ID",
 }
 _RULE_KEYS = {"name": "Name", "expression": "Expression"}
-_KEY_CASE = {"gender": "Gender"}
 _CONCEPT_SET_EXPRESSION_DEFAULTS = {"isExcluded", "includeMapped", "includeDescendants"}
 
 
@@ -67,7 +64,7 @@ def _normalise(node: Any, *, in_concept_set_expression: bool = False) -> Any:
                 continue
             if in_concept_set_expression and key in _CONCEPT_SET_EXPRESSION_DEFAULTS and value is False:
                 continue
-            out[_KEY_CASE.get(key, key)] = _normalise(value, in_concept_set_expression=local_expression)
+            out[key] = _normalise(value, in_concept_set_expression=local_expression)
         return out
     if isinstance(node, list):
         return [_normalise(item, in_concept_set_expression=in_concept_set_expression) for item in node]

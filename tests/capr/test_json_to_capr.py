@@ -4,11 +4,10 @@ The round-trip test is the meaningful one: decompile a cohort, execute the
 generated source, re-serialize, and confirm nothing was lost.
 
 Fixtures come from ``tests/capr/fixtures``, which are the JSON that R's Capr
-produces for the reference cohorts. Two known input quirks are normalised
-before comparison, both on the *input* side and neither caused by this module:
+produces for the reference cohorts. One known input quirk is normalised
+before comparison, on the *input* side and not caused by this module:
 
 - Capr writes inclusion rules with lowercase ``name``/``expression``.
-- Circepy's domain criteria serialize gender as ``gender`` (pre-existing bug).
 """
 
 from __future__ import annotations
@@ -51,7 +50,6 @@ _EMPTY_CONCEPT_STRINGS = {
 }
 _EXPRESSION_DEFAULTS = {"isExcluded", "includeMapped", "includeDescendants"}
 _RULE_KEYS = {"name": "Name", "expression": "Expression"}
-_KEY_CASE = {"gender": "Gender"}
 
 
 def _normalise(node, *, in_expression: bool = False):
@@ -69,7 +67,7 @@ def _normalise(node, *, in_expression: bool = False):
                 continue
             if in_expression and key in _EXPRESSION_DEFAULTS and value is False:
                 continue
-            out[_KEY_CASE.get(key, key)] = _normalise(value, in_expression=is_expression_parent)
+            out[key] = _normalise(value, in_expression=is_expression_parent)
         return out
     if isinstance(node, list):
         return [_normalise(item, in_expression=in_expression) for item in node]
