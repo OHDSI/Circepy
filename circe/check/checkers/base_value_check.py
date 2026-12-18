@@ -167,9 +167,12 @@ class BaseValueCheck(BaseCheck):
             factory = self._get_factory(reporter, name)
             factory.check(criteria)
         # Check Criteria (must be last as it's the base type)
-        elif isinstance(criteria, Criteria):
-            if hasattr(criteria, "correlated_criteria") and criteria.correlated_criteria:
-                self._check_criteria(criteria.correlated_criteria, reporter, name)
+        elif (
+            isinstance(criteria, Criteria)
+            and hasattr(criteria, "correlated_criteria")
+            and criteria.correlated_criteria
+        ):
+            self._check_criteria(criteria.correlated_criteria, reporter, name)
             # Don't call factory.check for base Criteria - only specific criteria types have ranges to check
             # The factory's check method is for CohortExpression, not Criteria
 

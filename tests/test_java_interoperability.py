@@ -35,7 +35,7 @@ class TestJavaInteroperability(unittest.TestCase):
         java_json = {
             "CodesetId": 123,
             "First": True,
-            "gender": [  # Note: lowercase for simple fields
+            "gender": [  # lowercase input remains accepted for compatibility
                 {
                     "CONCEPT_ID": None,  # Java allows null
                     "CONCEPT_NAME": "Unknown",
@@ -104,10 +104,10 @@ class TestJavaInteroperability(unittest.TestCase):
         # Should contain the expected structure
         self.assertEqual(inner_data["CodesetId"], 123)
         self.assertTrue(inner_data["First"])  # PascalCase with alias
-        self.assertIsNotNone(inner_data["gender"])  # lowercase for simple field
-        self.assertEqual(len(inner_data["gender"]), 1)
-        self.assertEqual(inner_data["gender"][0]["CONCEPT_ID"], 8507)
-        self.assertEqual(inner_data["gender"][0]["CONCEPT_NAME"], "Male")
+        self.assertIsNotNone(inner_data["Gender"])  # PascalCase, matching CIRCE-BE
+        self.assertEqual(len(inner_data["Gender"]), 1)
+        self.assertEqual(inner_data["Gender"][0]["CONCEPT_ID"], 8507)
+        self.assertEqual(inner_data["Gender"][0]["CONCEPT_NAME"], "Male")
 
         # Note: Polymorphic criteria can't be directly deserialized from wrapped format
         # They're meant to be deserialized as part of a CohortExpression structure
@@ -117,7 +117,7 @@ class TestJavaInteroperability(unittest.TestCase):
         """Test handling JSON with mix of valid and invalid concept IDs."""
         java_json = {
             "CodesetId": 123,
-            "gender": [  # Note: lowercase for simple fields
+            "gender": [  # lowercase input remains accepted for compatibility
                 {
                     "CONCEPT_ID": 8507,  # Valid concept ID (Male)
                     "CONCEPT_NAME": "Male",
