@@ -87,9 +87,8 @@ class RunnerPayload(BaseModel):
                 raise ValueError("backend.database is required for PostgreSQL")
             if not backend.user:
                 raise ValueError("backend.user is required for PostgreSQL")
-        elif backend.type == "databricks":
-            if not backend.server_hostname or not backend.http_path:
-                raise ValueError("backend.server_hostname and backend.http_path are required for Databricks")
+        elif backend.type == "databricks" and (not backend.server_hostname or not backend.http_path):
+            raise ValueError("backend.server_hostname and backend.http_path are required for Databricks")
         return self
 
     @property
