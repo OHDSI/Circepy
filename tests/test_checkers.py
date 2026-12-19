@@ -1099,5 +1099,14 @@ class TestWarningTypes:
         assert "Test Rule" in warning.to_message()
 
 
+def test_range_check_traverses_base_criteria_correlated_criteria():
+    from circe.cohortdefinition.criteria import Criteria, PrimaryCriteria
+
+    expression = CohortExpression(
+        primary_criteria=PrimaryCriteria(criteria_list=[Criteria(correlated_criteria=CriteriaGroup())])
+    )
+    assert RangeCheck().check(expression) == []
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

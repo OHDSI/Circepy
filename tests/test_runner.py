@@ -201,6 +201,17 @@ def test_payload_validation_and_aliases():
         )
 
 
+def test_databricks_payload_requires_hostname_and_http_path():
+    with pytest.raises(ValidationError, match="server_hostname"):
+        RunnerPayload.model_validate(
+            {
+                "cdm_schema": "cdm",
+                "target": {"schema": "results"},
+                "backend": {"type": "databricks"},
+            }
+        )
+
+
 def test_backend_requires_password(monkeypatch):
     monkeypatch.delenv("PGPASSWORD", raising=False)
     with pytest.raises(BackendConfigurationError, match="PGPASSWORD"):
